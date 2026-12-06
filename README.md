@@ -61,7 +61,8 @@ gh release create v0.2.0 photorea-0.2.0.apk \
   - sha256 của file khớp với giá trị GitHub tính cho file đính kèm;
   - đúng tên package `com.pino.photobooth` và đúng phiên bản;
   - cùng chữ ký với bản đang chạy.
-- Máy chỉ cài khi đang ở màn chờ (Idle) ít nhất 2 phút. Trong lúc cài, máy hiện màn "Đang cập nhật phần mềm".
+- Máy cài ngay khi về màn chờ (Idle), không cài giữa phiên chụp của khách. Trong lúc cài, máy khoá màn hình với
+  "Đang cập nhật phần mềm".
 - Bản mới không khởi động được trong 5 phút thì máy tự cài lại bản cũ và không thử lại bản đó nữa. Admin bấm
   **Cài phiên bản này** lần nữa thì máy mới thử lại.
 
