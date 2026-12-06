@@ -12,28 +12,32 @@ Admin chỉ nhận release làm đúng các quy ước sau. Release sai quy ư�
 
 | Mục | Quy ước | Ví dụ |
 |---|---|---|
-| Tag | `v<versionName>+<versionCode>` | `v0.2.0+2`, `v1.3.0-rc1+16` |
-| File đính kèm | đúng **một** file `.apk` | `photorea-0.2.0-2.apk` |
-| `versionCode` | số nguyên, mỗi release một số khác nhau, bản sau lớn hơn bản trước | `2`, `3`, `16` |
+| Tag | `v<versionName>`, với `versionName` dạng `MAJOR.MINOR.PATCH` | `v0.2.0`, `v1.3.0` |
+| `versionName` | MINOR và PATCH từ 0 đến 99; không hậu tố (`-rc1`, `-beta`…); mỗi release một bản khác nhau, bản sau lớn hơn bản trước | `0.2.0`, `0.2.1`, `1.0.0` |
+| File đính kèm | đúng **một** file `.apk` | `photorea-0.2.0.apk` |
 | Chữ ký APK | keystore release của Photorea | |
 | Draft | bị bỏ qua | |
 | Pre-release | không tự cài cho máy nào; chỉ cài cho máy được chọn riêng trong Admin | |
 
-`versionName` và `versionCode` trong tag phải **trùng với giá trị thật trong APK**. Nếu `versionCode` không trùng, máy sẽ từ chối cài.
+Chỉ cần ghi `versionName`. `versionCode` được tính tự động từ nó, ở cả app lẫn Admin, theo công thức
+`MAJOR*10000 + MINOR*100 + PATCH` (`1.2.3` → `10203`), nên không phải nhập ở đâu.
+
+`versionName` trong tag phải **trùng với `versionName` thật trong APK**. Nếu không trùng, máy sẽ từ chối cài.
+Bản thử dùng ô **Set as a pre-release** của GitHub, không dùng hậu tố trong tên.
 
 ## Đăng một bản mới
 
-1. **Build APK** từ repo mã nguồn của app: tăng `versionCode` / `versionName`, rồi chạy `./gradlew :app:assembleRelease`
+1. **Build APK** từ repo mã nguồn của app: tăng `versionName`, rồi chạy `./gradlew :app:assembleRelease`
    (xem `README.md` của repo app). File ra ở `app/build/outputs/apk/release/app-release.apk`.
 2. **Kiểm tra phiên bản trong APK** trước khi đăng:
    ```bash
    $ANDROID_HOME/build-tools/<phiên-bản>/aapt dump badging app-release.apk | head -1
-   # package: name='com.pino.photobooth' versionCode='2' versionName='0.2.0' ...
+   # package: name='com.pino.photobooth' versionCode='200' versionName='0.2.0' ...
    ```
-3. **Đổi tên file** thành `photorea-<versionName>-<versionCode>.apk`, ví dụ `photorea-0.2.0-2.apk`.
+3. **Đổi tên file** thành `photorea-<versionName>.apk`, ví dụ `photorea-0.2.0.apk`.
 4. **Tạo release** trên GitHub: vào [Releases → Draft a new release](https://github.com/photo-rea/photorea-app-release/releases/new).
-   - **Choose a tag**: gõ tag mới, ví dụ `v0.2.0+2` → *Create new tag on publish*. Target: `main`.
-   - **Release title**: `0.2.0 (2)`.
+   - **Choose a tag**: gõ tag mới, ví dụ `v0.2.0` → *Create new tag on publish*. Target: `main`.
+   - **Release title**: `0.2.0`.
    - **Description**: ghi chú thay đổi. Admin hiện nội dung này trong danh sách phiên bản.
    - Kéo thả file `.apk` vào ô *Attach binaries*. Chờ tải lên xong.
    - Muốn thử trên một máy trước: tick **Set as a pre-release**.
@@ -43,31 +47,31 @@ Admin chỉ nhận release làm đúng các quy ước sau. Release sai quy ư�
 Làm bằng GitHub CLI thay cho bước 4:
 
 ```bash
-gh release create "v0.2.0+2" photorea-0.2.0-2.apk \
-  --repo photo-rea/photorea-app-release --title "0.2.0 (2)" --notes "Ghi chú thay đổi"
+gh release create v0.2.0 photorea-0.2.0.apk \
+  --repo photo-rea/photorea-app-release --title "0.2.0" --notes "Ghi chú thay đổi"
 # thêm --prerelease để thử trên một máy trước
 ```
 
 ## Máy chọn bản nào để cài
 
-- Máy **chưa được chọn bản riêng** cài **bản mới nhất**: release không phải draft, không phải pre-release, `versionCode` lớn nhất.
+- Máy **chưa được chọn bản riêng** cài **bản mới nhất**: release không phải draft, không phải pre-release, phiên bản lớn nhất.
 - Máy **được chọn bản riêng** (Admin → trang máy → tab **Phiên bản app** → **Cài phiên bản này**) cài đúng bản đó,
   kể cả pre-release hoặc bản cũ hơn (hạ cấp).
 - Trước khi cài, máy kiểm tra:
   - sha256 của file khớp với giá trị GitHub tính cho file đính kèm;
-  - đúng tên package `com.pino.photobooth` và đúng `versionCode`;
+  - đúng tên package `com.pino.photobooth` và đúng phiên bản;
   - cùng chữ ký với bản đang chạy.
 - Máy chỉ cài khi đang ở màn chờ (Idle) ít nhất 2 phút. Trong lúc cài, máy hiện màn "Đang cập nhật phần mềm".
 - Bản mới không khởi động được trong 5 phút thì máy tự cài lại bản cũ và không thử lại bản đó nữa. Admin bấm
   **Cài phiên bản này** lần nữa thì máy mới thử lại.
 
 **Thử bản mới an toàn:** đăng dạng pre-release, chọn bản đó cho một máy, chờ máy cài và chạy ổn. Rồi đăng bản ổn định
-với `versionCode` mới để cả đội máy cập nhật.
+với `versionName` mới để cả đội máy cập nhật.
 
 ## Những việc không được làm
 
-- **Không sửa hoặc thay file APK** của một release đã đăng. Muốn sửa lỗi thì đăng bản mới với `versionCode` lớn hơn.
-- **Không dùng lại `versionCode`** của một release đã có, kể cả release đã xóa.
+- **Không sửa hoặc thay file APK** của một release đã đăng. Muốn sửa lỗi thì đăng bản mới với `versionName` lớn hơn.
+- **Không dùng lại `versionName`** của một release đã có, kể cả release đã xóa.
 - **Không xóa release đang có máy dùng.** Release bị xóa hiện "Không còn tải được" trong Admin, và máy đang được chọn bản đó
   sẽ quay về theo bản mới nhất.
 - **Không đính kèm file nào khác ngoài APK** (keystore, mật khẩu, file cấu hình…). Repo này là public.
@@ -78,5 +82,5 @@ Tải file `.apk` ở mục Releases, rồi:
 
 ```bash
 adb connect <ip-máy>:5555
-adb install -r photorea-<versionName>-<versionCode>.apk      # thêm -d nếu hạ xuống bản cũ hơn
+adb install -r photorea-<versionName>.apk      # thêm -d nếu hạ xuống bản cũ hơn
 ```
